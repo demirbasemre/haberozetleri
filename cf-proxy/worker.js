@@ -2032,7 +2032,7 @@ export default {
       try {
         // 1. Scrape main portal to get latest monthly report link
         const portalRes = await doFetch('https://www.iata.org/en/publications/economics/', {}, forceDirect);
-        const linkMatch = portalRes.body.match(/href=["']([^"']*?air-cargo-market-analysis-([a-z]+)-(\d{4})\/?)/i);
+        const linkMatch = portalRes.body.match(/href=["']([^"']*?air-cargo-(?:market|monthly)-analysis-([a-z]+)-(\d{4})\/?)/i);
         
         let reportUrl = 'https://www.iata.org/en/publications/economics/';
         let pdfUrl = reportUrl;
