@@ -6194,7 +6194,7 @@
       <div class="iata-reports-main" style="width: 100%; max-width: 1200px; margin: 0 auto; padding: 0 10px;">
         <div class="iata-reports-header-bar" style="margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
           <div>
-            <h3 style="margin: 0 0 4px 0;">IATA Hava Kargo Market Analizleri · 2026</h3>
+            <h3 style="margin: 0 0 4px 0;">IATA Hava Kargo Aylık Analizleri · 2026</h3>
             <span style="font-size:11px;color:var(--text-3);">Kaynak: iata.org/economics</span>
           </div>
           <div class="iata-feed-controls" style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
@@ -24008,8 +24008,18 @@ function initControls(allArticles) {
       const res = await fetch(RAPORLAR_URL + '?type=arz_talep_navlun');
       if (!res.ok) throw new Error('HTTP ' + res.status);
       const data = await res.json();
+      // Aynı gün birden fazla çalıştırma olursa o günün raporu SONUNCUSU olmalı.
+      // `date` yalnızca gün içerir (saat yok); webhook eşit tarihlerde sırayı
+      // garanti etmediği için önce tarih ↓, eşitse id ↓ (en son üretilen) sırala,
+      // sonra her gün için ilk görüleni (= en yenisini) tut.
+      const sortedReports = (data.reports || []).slice().sort((a, b) => {
+        const ta = a.date ? new Date(a.date).getTime() : 0;
+        const tb = b.date ? new Date(b.date).getTime() : 0;
+        if (tb !== ta) return tb - ta;
+        return (Number(b.id) || 0) - (Number(a.id) || 0);
+      });
       const seenDates = new Set();
-      _reports = (data.reports || []).filter(r => {
+      _reports = sortedReports.filter(r => {
         if (!r.date) return true;
         const dateStr = new Date(r.date).toDateString();
         if (seenDates.has(dateStr)) return false;
