@@ -47,6 +47,5 @@ cf-proxy/fetch-proxy/
 local-preview/
 scratch/
 # Test / preview HTML & Syncthing conflicts
-index_test.html
 _preview.html
 *.sync-conflict-*
